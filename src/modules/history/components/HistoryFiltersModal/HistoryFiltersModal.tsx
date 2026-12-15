@@ -4,11 +4,16 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { TAGS_QUERY_KEY } from '@/helpers/tags/constants.ts';
 import { fetchTags } from '@/helpers/tags/fetchTags.ts';
-import { todayIso } from '@/modules/budget/helpers/month/budgetMonth.ts';
+import {
+  startOfMonth,
+  todayIso,
+} from '@/modules/budget/helpers/month/budgetMonth.ts';
+import { useBudgetAccounts } from '@/modules/budget/hooks/useBudgetAccounts.ts';
 import {
   HISTORY_FILTER_SCOPE,
   HISTORY_FILTER_TYPE,
 } from '@/modules/history/constants/filters.ts';
+import { toHistoryAccountOptions } from '@/modules/history/helpers/historyAccountOptions.ts';
 import { defaultHistoryFilters } from '@/modules/history/helpers/historyFilters.ts';
 import { useHistoryFilterChanges } from '@/modules/history/hooks/useHistoryFilterChanges.ts';
 import { HistoryFilters } from '@/modules/history/types/historyFilters.ts';
@@ -34,6 +39,8 @@ const HistoryFiltersModal = ({
     queryFn: fetchTags,
     enabled: opened,
   });
+  const { data: accounts } = useBudgetAccounts(startOfMonth(todayIso()));
+  const accountOptions = toHistoryAccountOptions(accounts);
 
   const {
     onEndChange,
@@ -139,6 +146,15 @@ const HistoryFiltersModal = ({
           allowDeselect={false}
           value={filters.type}
           onChange={onTypeChange}
+        />
+
+        <Select
+          label={t('history.filters.account')}
+          placeholder={t('history.filters.allAccounts')}
+          data={accountOptions}
+          clearable
+          value={filters.accountId}
+          onChange={(value) => onChange({ ...filters, accountId: value })}
         />
 
         <Select

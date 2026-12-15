@@ -1,4 +1,3 @@
-import { TransactionTypeFilter } from '@/api/types.gen.ts';
 import {
   HISTORY_DATE_BOUND,
   HISTORY_FILTER_SCOPE,
@@ -11,6 +10,11 @@ export type HistoryFilterScope =
 export type HistoryFilterType =
   (typeof HISTORY_FILTER_TYPE)[keyof typeof HISTORY_FILTER_TYPE];
 
+export type HistoryTransactionType = Exclude<
+  HistoryFilterType,
+  typeof HISTORY_FILTER_TYPE.ALL
+>;
+
 export type HistoryDateBound =
   (typeof HISTORY_DATE_BOUND)[keyof typeof HISTORY_DATE_BOUND];
 
@@ -21,11 +25,13 @@ export type HistoryFilters = {
   end: string;
   type: HistoryFilterType;
   tag: string | null;
+  accountId: string | null;
 };
 
 export type HistoryTransactionsQuery = {
   start?: string;
   end?: string;
-  type?: TransactionTypeFilter;
+  type?: HistoryTransactionType;
   tag: string | null;
+  accountId: string | null;
 };

@@ -21,6 +21,7 @@ export const defaultHistoryFilters = (today: string): HistoryFilters => ({
   end: today,
   type: HISTORY_FILTER_TYPE.ALL,
   tag: null,
+  accountId: null,
 });
 
 const historyFilterRange = (
@@ -51,13 +52,15 @@ export const toHistoryTransactionsQuery = (
     ...(range === null ? {} : { start: range.start, end: range.end }),
     ...(type === undefined ? {} : { type }),
     tag: filters.tag,
+    accountId: filters.accountId,
   };
 };
 
 export const historyFilterCount = (filters: HistoryFilters): number =>
   Number(filters.scope !== HISTORY_FILTER_SCOPE.ALL) +
   Number(filters.type !== HISTORY_FILTER_TYPE.ALL) +
-  Number(filters.tag !== null);
+  Number(filters.tag !== null) +
+  Number(filters.accountId !== null);
 
 export const changeHistoryFilterScope = (
   filters: HistoryFilters,

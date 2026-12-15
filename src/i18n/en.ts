@@ -175,6 +175,8 @@ export const en = {
       type: 'Type',
       allTypes: 'All types',
       openingBalance: 'Opening Balance',
+      account: 'Account',
+      allAccounts: 'All accounts',
       tag: 'Tag',
       allTags: 'All tags',
       reset: 'Reset',

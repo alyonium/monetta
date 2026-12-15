@@ -24,6 +24,7 @@ describe('toHistoryTransactionsQuery', () => {
   it('omits start, end, and type for the default filters', () => {
     expect(toHistoryTransactionsQuery(defaultHistoryFilters(TODAY))).toEqual({
       tag: null,
+      accountId: null,
     });
   });
 
@@ -42,11 +43,13 @@ describe('toHistoryTransactionsQuery', () => {
       start: '2026-11-01',
       end: '2026-11-30',
       tag: null,
+      accountId: null,
     });
     expect(toHistoryTransactionsQuery(pastMonth)).toEqual({
       start: '2026-08-01',
       end: '2026-08-31',
       tag: null,
+      accountId: null,
     });
   });
 
@@ -63,6 +66,7 @@ describe('toHistoryTransactionsQuery', () => {
       start: '2026-01-02',
       end: '2026-03-04',
       tag: null,
+      accountId: null,
     });
   });
 
@@ -74,6 +78,7 @@ describe('toHistoryTransactionsQuery', () => {
     ).toEqual({
       type: 'withdrawal',
       tag: null,
+      accountId: null,
     });
     expect(
       toHistoryTransactionsQuery(
@@ -87,6 +92,7 @@ describe('toHistoryTransactionsQuery', () => {
       start: '2026-11-01',
       end: '2026-11-30',
       tag: null,
+      accountId: null,
     });
   });
 
@@ -95,19 +101,32 @@ describe('toHistoryTransactionsQuery', () => {
       toHistoryTransactionsQuery(withFilters({ tag: 'Groceries' })),
     ).toEqual({
       tag: 'Groceries',
+      accountId: null,
+    });
+  });
+
+  it('keeps one account without adding a period', () => {
+    expect(
+      toHistoryTransactionsQuery(withFilters({ accountId: '12' })),
+    ).toEqual({
+      tag: null,
+      accountId: '12',
     });
   });
 });
 
 describe('historyFilterCount', () => {
-  it('counts scope, type, and tag and ignores the month and dates inside a scope', () => {
+  it('counts scope, type, tag, and account and ignores the month and dates inside a scope', () => {
     const month = withFilters({
       scope: HISTORY_FILTER_SCOPE.MONTH,
       month: '2020-01-01',
+      start: '2019-01-01',
+      end: '2019-12-31',
     });
 
     expect(historyFilterCount(defaultHistoryFilters(TODAY))).toBe(0);
     expect(historyFilterCount(month)).toBe(1);
+    expect(historyFilterCount(withFilters({ accountId: '9' }))).toBe(1);
     expect(
       historyFilterCount(
         withFilters({
@@ -122,9 +141,10 @@ describe('historyFilterCount', () => {
           scope: HISTORY_FILTER_SCOPE.MONTH,
           type: HISTORY_FILTER_TYPE.TRANSFER,
           tag: 'Rent',
+          accountId: '9',
         }),
       ),
-    ).toBe(3);
+    ).toBe(4);
   });
 });
 
@@ -136,7 +156,11 @@ describe('changeHistoryFilterScope', () => {
       TODAY,
     );
     const range = changeHistoryFilterScope(
-      withFilters({ type: HISTORY_FILTER_TYPE.DEPOSIT, tag: 'Rent' }),
+      withFilters({
+        type: HISTORY_FILTER_TYPE.DEPOSIT,
+        tag: 'Rent',
+        accountId: '9',
+      }),
       HISTORY_FILTER_SCOPE.RANGE,
       TODAY,
     );
@@ -149,6 +173,7 @@ describe('changeHistoryFilterScope', () => {
       end: TODAY,
       type: HISTORY_FILTER_TYPE.DEPOSIT,
       tag: 'Rent',
+      accountId: '9',
     });
   });
 });

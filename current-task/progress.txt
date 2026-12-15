@@ -479,3 +479,11 @@
     - Gotchas encountered: `persistQueryClientRestore` calls `removeClient` when the snapshot is stale, missing, busted, or the restore throws. That must not stop later `persistClient` calls.
     - Useful context: an in-flight `set` still deletes the key when `close()` happens during the write.
 ---
+
+## 2026-12-15 16:55 - US-040
+- History filters have an Account select (income, then expense including debt). A chosen account loads `listTransactionByAccount`; tag and type are applied on that page. The badge counts the account. Reset clears it.
+- **Learnings for future iterations:**
+    - Patterns discovered: `accountId` stays on `HistoryFilters` and on the query key (`null` when empty). Options come from `toHistoryAccountOptions` and `useBudgetAccounts(startOfMonth(todayIso()))`.
+    - Gotchas encountered: this Firefly ignores `type` on `/accounts/{id}/transactions`, so the account page filters type on the client. `opening_balance` matches the split type `opening balance`. `totalPages` is still Firefly's, before the tag and type filter.
+    - Useful context: current accounts are not options. US-041 should set `filters.accountId` and not add another fetch path. Empty Account does not raise the badge.
+---

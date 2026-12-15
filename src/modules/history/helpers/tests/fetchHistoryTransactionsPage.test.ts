@@ -1,5 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { listTransaction, listTransactionByTag } from '@/api/sdk.gen.ts';
+import {
+  listTransaction,
+  listTransactionByAccount,
+  listTransactionByTag,
+} from '@/api/sdk.gen.ts';
 import { createFireflyRequest } from '@/helpers/tests/createFireflyRequest.ts';
 import {
   HISTORY_TRANSACTIONS_MISSING_ERROR,
@@ -15,17 +19,23 @@ import {
 
 vi.mock('@/api/sdk.gen.ts', () => ({
   listTransaction: vi.fn(),
+  listTransactionByAccount: vi.fn(),
   listTransactionByTag: vi.fn(),
 }));
 
 const listTransactionMock = vi.mocked(listTransaction);
+const listTransactionByAccountMock = vi.mocked(listTransactionByAccount);
 const listTransactionByTagMock = vi.mocked(listTransactionByTag);
 
-const defaultQuery: HistoryTransactionsQuery = { tag: null };
+const defaultQuery: HistoryTransactionsQuery = {
+  tag: null,
+  accountId: null,
+};
 
 describe('fetchHistoryTransactionsPage', () => {
   beforeEach(() => {
     listTransactionMock.mockReset();
+    listTransactionByAccountMock.mockReset();
     listTransactionByTagMock.mockReset();
   });
 
@@ -137,6 +147,7 @@ describe('fetchHistoryTransactionsPage', () => {
       end: '2026-11-30',
       type: 'withdrawal',
       tag: null,
+      accountId: null,
     });
 
     expect(listTransactionMock).toHaveBeenCalledWith({
@@ -168,6 +179,7 @@ describe('fetchHistoryTransactionsPage', () => {
       end: '2026-01-31',
       type: 'deposit',
       tag: 'Groceries',
+      accountId: null,
     });
 
     expect(listTransactionByTagMock).toHaveBeenCalledWith({
@@ -181,7 +193,153 @@ describe('fetchHistoryTransactionsPage', () => {
       },
     });
     expect(listTransactionMock).not.toHaveBeenCalled();
+    expect(listTransactionByAccountMock).not.toHaveBeenCalled();
     expect(page.items.map((item) => item.journalId)).toEqual(['101']);
     expect(page.totalPages).toBe(4);
+  });
+
+  it('loads an account page from listTransactionByAccount', async () => {
+    listTransactionByAccountMock.mockResolvedValue(
+      createTransactionPageResult(
+        [
+          createFireflyTransaction('10', [
+            createTransactionSplit({ transaction_journal_id: '101' }),
+            createTransactionSplit({
+              transaction_journal_id: '102',
+              type: 'deposit',
+            }),
+          ]),
+        ],
+        { current_page: 2, total_pages: 4 },
+      ),
+    );
+
+    const page = await fetchHistoryTransactionsPage(2, {
+      start: '2026-01-01',
+      end: '2026-01-31',
+      type: 'withdrawal',
+      tag: null,
+      accountId: '42',
+    });
+
+    expect(listTransactionByAccountMock).toHaveBeenCalledWith({
+      path: { id: '42' },
+      query: {
+        page: 2,
+        limit: HISTORY_TRANSACTIONS_PAGE_LIMIT,
+        start: '2026-01-01',
+        end: '2026-01-31',
+        type: 'withdrawal',
+      },
+    });
+    expect(listTransactionMock).not.toHaveBeenCalled();
+    expect(listTransactionByTagMock).not.toHaveBeenCalled();
+    expect(page.items.map((item) => item.journalId)).toEqual(['101']);
+    expect(page.totalPages).toBe(4);
+  });
+
+  it('keeps only splits that have the selected tag and leaves the page count', async () => {
+    listTransactionByAccountMock.mockResolvedValue(
+      createTransactionPageResult(
+        [
+          createFireflyTransaction('10', [
+            createTransactionSplit({
+              transaction_journal_id: '101',
+              tags: ['Groceries', 'Food'],
+            }),
+            createTransactionSplit({
+              transaction_journal_id: '102',
+              tags: ['Rent'],
+            }),
+            createTransactionSplit({ transaction_journal_id: '103' }),
+          ]),
+        ],
+        { current_page: 1, total_pages: 5 },
+      ),
+    );
+
+    const page = await fetchHistoryTransactionsPage(1, {
+      start: '2026-01-01',
+      end: '2026-01-31',
+      type: 'withdrawal',
+      tag: 'Groceries',
+      accountId: '42',
+    });
+
+    expect(listTransactionByAccountMock).toHaveBeenCalledWith({
+      path: { id: '42' },
+      query: {
+        page: 1,
+        limit: HISTORY_TRANSACTIONS_PAGE_LIMIT,
+        start: '2026-01-01',
+        end: '2026-01-31',
+        type: 'withdrawal',
+      },
+    });
+    expect(listTransactionMock).not.toHaveBeenCalled();
+    expect(listTransactionByTagMock).not.toHaveBeenCalled();
+    expect(page.items.map((item) => item.journalId)).toEqual(['101']);
+    expect(page.totalPages).toBe(5);
+  });
+
+  it('returns no items and the original page count when the tag matches nothing', async () => {
+    listTransactionByAccountMock.mockResolvedValue(
+      createTransactionPageResult(
+        [
+          createFireflyTransaction('10', [
+            createTransactionSplit({
+              transaction_journal_id: '101',
+              tags: ['Rent'],
+            }),
+          ]),
+        ],
+        { current_page: 1, total_pages: 3 },
+      ),
+    );
+
+    await expect(
+      fetchHistoryTransactionsPage(1, {
+        tag: 'Groceries',
+        accountId: '42',
+      }),
+    ).resolves.toEqual({
+      items: [],
+      page: 1,
+      totalPages: 3,
+    });
+  });
+
+  it('keeps an opening balance split when that type is selected', async () => {
+    listTransactionByAccountMock.mockResolvedValue(
+      createTransactionPageResult(
+        [
+          createFireflyTransaction('10', [
+            createTransactionSplit({
+              transaction_journal_id: '101',
+              type: 'opening balance',
+            }),
+            createTransactionSplit({ transaction_journal_id: '102' }),
+          ]),
+        ],
+        { current_page: 1, total_pages: 2 },
+      ),
+    );
+
+    const page = await fetchHistoryTransactionsPage(1, {
+      type: 'opening_balance',
+      tag: null,
+      accountId: '42',
+    });
+
+    expect(listTransactionByAccountMock).toHaveBeenCalledWith({
+      path: { id: '42' },
+      query: {
+        page: 1,
+        limit: HISTORY_TRANSACTIONS_PAGE_LIMIT,
+        type: 'opening_balance',
+      },
+    });
+    expect(page.items.map((item) => item.journalId)).toEqual(['101']);
+    expect(page.totalPages).toBe(2);
   });
 });
