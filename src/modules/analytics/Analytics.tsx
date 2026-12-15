@@ -1,5 +1,7 @@
 import { SegmentedControl, Text } from '@mantine/core';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router';
+import { ROUTE } from '@/constants/router.ts';
 import AnalyticsFilters from '@/modules/analytics/components/AnalyticsFilters/AnalyticsFilters.tsx';
 import AnalyticsRankList from '@/modules/analytics/components/AnalyticsRankList/AnalyticsRankList.tsx';
 import AnalyticsStatus from '@/modules/analytics/components/AnalyticsStatus/AnalyticsStatus.tsx';
@@ -18,10 +20,15 @@ import { useAnalyticsBreakdown } from '@/modules/analytics/hooks/useAnalyticsBre
 import { useAnalyticsFilters } from '@/modules/analytics/hooks/useAnalyticsFilters.ts';
 import { startOfMonth } from '@/modules/budget/helpers/month/budgetMonth.ts';
 import { useBudgetAccounts } from '@/modules/budget/hooks/useBudgetAccounts.ts';
+import {
+  historyFiltersFromRank,
+  historyRankNavigation,
+} from '@/modules/history/helpers/historyFilters.ts';
 import styles from './Analytics.module.css';
 
 const Analytics = () => {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const {
     category,
     range,
@@ -37,6 +44,22 @@ const Analytics = () => {
   const { data: accounts } = useBudgetAccounts(startOfMonth(today));
   const { currency, isError, ranked } = useAnalyticsBreakdown(range, tag);
   const diagram = view === ANALYTICS_VIEW.DIAGRAM;
+
+  const openRankHistory = (accountId: string) => {
+    navigate(ROUTE.HISTORY, {
+      state: historyRankNavigation(
+        historyFiltersFromRank(
+          {
+            from: range.from,
+            to: range.to,
+            tag,
+            accountId,
+          },
+          today,
+        ),
+      ),
+    });
+  };
 
   return (
     <div className={styles.page}>
@@ -128,6 +151,7 @@ const Analytics = () => {
                 currency={currency}
                 items={ranked[category].items}
                 label={t(`analytics.${category}`)}
+                onSelect={openRankHistory}
               />
             ) : (
               <div className={styles.rankStatus}>

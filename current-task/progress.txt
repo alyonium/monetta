@@ -487,3 +487,15 @@
     - Gotchas encountered: this Firefly ignores `type` on `/accounts/{id}/transactions`, so the account page filters type on the client. `opening_balance` matches the split type `opening balance`. `totalPages` is still Firefly's, before the tag and type filter.
     - Useful context: current accounts are not options. US-041 should set `filters.accountId` and not add another fetch path. Empty Account does not raise the badge.
 ---
+
+## 2026-12-15 17:50 - US-041
+- A rank row on Diagram and Chart opens History for that account, the active view's period, and the same tag. One month is scope Month. A longer period is a date range through the last day of To. Search stays empty and sort stays newest first. tsc, vitest (355), eslint green.
+- **Learnings for future iterations:**
+    - Patterns discovered: `historyFiltersFromRank` stays in History helpers. Analytics navigates with `{ kind: HISTORY_RANK_NAVIGATION, filters }`. History reads `location.state` once in a `useState` initializer. The rank card is a `button` inside `li`.
+    - Gotchas encountered: a footer visit has no mark, so filters stay the defaults. Do not put search or order on the location state. A hidden breakdown account is still `accountId`; the select may not show its name.
+    - Useful context: no new Firefly request. Account pages already come from `listTransactionByAccount`, and the tag is still filtered on the client. Reset still writes `defaultHistoryFilters`.
+---
+
+## 2026-12-15 17:40 - US-041 review
+- `historyFiltersFromLocation` takes `today` and no longer calls `todayIso()`. The page initializer passes the clock. The missing-mark test uses `TODAY`. The rank amount group is a `span`, so the button has only phrasing content.
+---

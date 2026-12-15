@@ -14,6 +14,7 @@ type AnalyticsRankListProps = {
   currency: WalletCurrency | null;
   items: AnalyticsRankItem[];
   label: string;
+  onSelect: (accountId: string) => void;
 };
 
 const AnalyticsRankList = ({
@@ -21,6 +22,7 @@ const AnalyticsRankList = ({
   currency,
   items,
   label,
+  onSelect,
 }: AnalyticsRankListProps) => {
   const { t } = useTranslation();
 
@@ -35,24 +37,31 @@ const AnalyticsRankList = ({
   return (
     <ul aria-label={label} className={styles.list}>
       {items.map((item) => (
-        <li className={styles.card} key={item.id}>
-          <Text className={styles.name} size='sm'>
-            {item.name}
-          </Text>
-          <div className={styles.figures}>
-            <Text
-              className={clsx(styles.amount, styles[category])}
-              fw={600}
-              size='sm'
-            >
-              {currency
-                ? `${RANK_SIGN[category]} ${formatWalletAmount(item.amount, currency)}`
-                : ANALYTICS_AMOUNT_PLACEHOLDER}
+        <li key={item.id}>
+          <button
+            className={styles.card}
+            type='button'
+            onClick={() => onSelect(item.id)}
+          >
+            <Text className={styles.name} size='sm' span>
+              {item.name}
             </Text>
-            <Text c='dimmed' className={styles.percent} size='xs'>
-              {item.percent}
-            </Text>
-          </div>
+            <span className={styles.figures}>
+              <Text
+                className={clsx(styles.amount, styles[category])}
+                fw={600}
+                size='sm'
+                span
+              >
+                {currency
+                  ? `${RANK_SIGN[category]} ${formatWalletAmount(item.amount, currency)}`
+                  : ANALYTICS_AMOUNT_PLACEHOLDER}
+              </Text>
+              <Text c='dimmed' className={styles.percent} size='xs' span>
+                {item.percent}
+              </Text>
+            </span>
+          </button>
         </li>
       ))}
     </ul>

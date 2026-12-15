@@ -2,6 +2,7 @@ import {
   HISTORY_DATE_BOUND,
   HISTORY_FILTER_SCOPE,
   HISTORY_FILTER_TYPE,
+  HISTORY_RANK_NAVIGATION,
 } from '@/modules/history/constants/filters.ts';
 
 export type HistoryFilterScope =
@@ -34,4 +35,16 @@ export type HistoryTransactionsQuery = {
   type?: HistoryTransactionType;
   tag: string | null;
   accountId: string | null;
+};
+
+export type HistoryRankSelection = {
+  from: string;
+  to: string;
+  tag: string | null;
+  accountId: string;
+};
+
+export type HistoryRankNavigation = {
+  kind: typeof HISTORY_RANK_NAVIGATION;
+  filters: HistoryFilters;
 };

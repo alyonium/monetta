@@ -17,3 +17,5 @@ export const HISTORY_DATE_BOUND = {
   START: 'start',
   END: 'end',
 } as const;
+
+export const HISTORY_RANK_NAVIGATION = 'history-rank';

@@ -6,11 +6,14 @@ import {
   HISTORY_DATE_BOUND,
   HISTORY_FILTER_SCOPE,
   HISTORY_FILTER_TYPE,
+  HISTORY_RANK_NAVIGATION,
 } from '@/modules/history/constants/filters.ts';
 import {
   HistoryDateBound,
   HistoryFilters,
   HistoryFilterScope,
+  HistoryRankNavigation,
+  HistoryRankSelection,
   HistoryTransactionsQuery,
 } from '@/modules/history/types/historyFilters.ts';
 
@@ -23,6 +26,61 @@ export const defaultHistoryFilters = (today: string): HistoryFilters => ({
   tag: null,
   accountId: null,
 });
+
+const isHistoryRankNavigation = (
+  state: unknown,
+): state is HistoryRankNavigation =>
+  typeof state === 'object' &&
+  state !== null &&
+  'kind' in state &&
+  state.kind === HISTORY_RANK_NAVIGATION &&
+  'filters' in state &&
+  typeof state.filters === 'object' &&
+  state.filters !== null;
+
+export const historyFiltersFromRank = (
+  rank: HistoryRankSelection,
+  today: string,
+): HistoryFilters => {
+  const filters = defaultHistoryFilters(today);
+
+  if (rank.from === rank.to) {
+    return {
+      ...filters,
+      scope: HISTORY_FILTER_SCOPE.MONTH,
+      month: rank.from,
+      tag: rank.tag,
+      accountId: rank.accountId,
+    };
+  }
+
+  return {
+    ...filters,
+    scope: HISTORY_FILTER_SCOPE.RANGE,
+    start: rank.from,
+    end: endOfMonth(rank.to),
+    tag: rank.tag,
+    accountId: rank.accountId,
+  };
+};
+
+export const historyRankNavigation = (
+  filters: HistoryFilters,
+): HistoryRankNavigation => ({
+  kind: HISTORY_RANK_NAVIGATION,
+  filters,
+});
+
+export const historyFiltersFromLocation = (
+  state: unknown,
+  today: string,
+): HistoryFilters => {
+  if (!isHistoryRankNavigation(state)) {
+    return defaultHistoryFilters(today);
+  }
+
+  return state.filters;
+};
 
 const historyFilterRange = (
   filters: HistoryFilters,

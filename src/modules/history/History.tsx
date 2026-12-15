@@ -13,7 +13,9 @@ import {
   SortAscendingIcon,
   SortDescendingIcon,
 } from '@phosphor-icons/react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useLocation } from 'react-router';
 import EditTransactionModal from '@/components/EditTransactionModal/EditTransactionModal.tsx';
 import {
   startOfMonth,
@@ -26,11 +28,16 @@ import { useBudgetAccounts } from '@/modules/budget/hooks/useBudgetAccounts.ts';
 import { useModalSession } from '@/modules/budget/hooks/useModalSession.ts';
 import HistoryFiltersModal from '@/modules/history/components/HistoryFiltersModal/HistoryFiltersModal.tsx';
 import HistoryTransactionList from '@/modules/history/components/HistoryTransactionList/HistoryTransactionList.tsx';
+import { historyFiltersFromLocation } from '@/modules/history/helpers/historyFilters.ts';
 import { useHistoryList } from '@/modules/history/hooks/useHistoryList.ts';
 import styles from './History.module.css';
 
 const History = () => {
   const { t } = useTranslation();
+  const location = useLocation();
+  const [initialFilters] = useState(() =>
+    historyFiltersFromLocation(location.state, todayIso()),
+  );
   const [filtersOpened, { open: openFilters, close: closeFilters }] =
     useDisclosure(false);
   const editTransaction = useModalSession<EditableAccountTransaction>();
@@ -53,7 +60,7 @@ const History = () => {
     showList,
     statusLabel,
     toggleOrder,
-  } = useHistoryList();
+  } = useHistoryList(initialFilters);
 
   return (
     <div className={styles.page}>

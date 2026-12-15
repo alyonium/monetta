@@ -9,6 +9,9 @@ import {
   clampHistoryDateRange,
   defaultHistoryFilters,
   historyFilterCount,
+  historyFiltersFromLocation,
+  historyFiltersFromRank,
+  historyRankNavigation,
   toHistoryTransactionsQuery,
 } from '@/modules/history/helpers/historyFilters.ts';
 import { HistoryFilters } from '@/modules/history/types/historyFilters.ts';
@@ -175,6 +178,86 @@ describe('changeHistoryFilterScope', () => {
       tag: 'Rent',
       accountId: '9',
     });
+  });
+});
+
+describe('historyFiltersFromRank', () => {
+  it('maps one month to Month, All types, and the row account', () => {
+    const filters = historyFiltersFromRank(
+      {
+        from: '2026-11-01',
+        to: '2026-11-01',
+        tag: null,
+        accountId: '12',
+      },
+      TODAY,
+    );
+
+    expect(filters).toEqual({
+      ...defaultHistoryFilters(TODAY),
+      scope: HISTORY_FILTER_SCOPE.MONTH,
+      month: '2026-11-01',
+      accountId: '12',
+    });
+    expect(toHistoryTransactionsQuery(filters)).toEqual({
+      start: '2026-11-01',
+      end: '2026-11-30',
+      tag: null,
+      accountId: '12',
+    });
+    expect(historyFilterCount(filters)).toBe(2);
+  });
+
+  it('maps a longer period through the last day of To and counts the tag', () => {
+    const filters = historyFiltersFromRank(
+      {
+        from: '2026-01-01',
+        to: '2026-11-01',
+        tag: 'Rent',
+        accountId: 'hidden-7',
+      },
+      TODAY,
+    );
+
+    expect(filters).toEqual({
+      ...defaultHistoryFilters(TODAY),
+      scope: HISTORY_FILTER_SCOPE.RANGE,
+      start: '2026-01-01',
+      end: '2026-11-30',
+      tag: 'Rent',
+      accountId: 'hidden-7',
+    });
+    expect(toHistoryTransactionsQuery(filters)).toEqual({
+      start: '2026-01-01',
+      end: '2026-11-30',
+      tag: 'Rent',
+      accountId: 'hidden-7',
+    });
+    expect(historyFilterCount(filters)).toBe(3);
+  });
+});
+
+describe('historyFiltersFromLocation', () => {
+  it('uses defaults when the navigation mark is missing', () => {
+    const marked = historyRankNavigation(
+      historyFiltersFromRank(
+        {
+          from: '2026-08-01',
+          to: '2026-08-01',
+          tag: 'Groceries',
+          accountId: '4',
+        },
+        TODAY,
+      ),
+    );
+
+    expect(historyFiltersFromLocation(null, TODAY)).toEqual(
+      defaultHistoryFilters(TODAY),
+    );
+    expect(
+      historyFiltersFromLocation({ filters: marked.filters }, TODAY),
+    ).toEqual(defaultHistoryFilters(TODAY));
+    expect(historyFiltersFromLocation(marked, TODAY)).toEqual(marked.filters);
   });
 });
 

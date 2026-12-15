@@ -20,9 +20,16 @@
   display: flex;
   align-items: center;
   gap: var(--mantine-spacing-sm);
+  width: 100%;
+  margin: 0;
   padding: var(--mantine-spacing-xs) var(--mantine-spacing-sm);
   border: 1px solid var(--mantine-color-default-border);
   border-radius: var(--mantine-radius-md);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
 }
 
 .name {

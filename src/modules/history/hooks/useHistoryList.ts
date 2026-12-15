@@ -1,25 +1,20 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { todayIso } from '@/modules/budget/helpers/month/budgetMonth.ts';
 import { filterAccountTransactions } from '@/modules/budget/helpers/transactions/filterAccountTransactions.ts';
 import {
   ACCOUNT_TRANSACTION_ORDER,
   type AccountTransactionOrder,
   groupAccountTransactions,
 } from '@/modules/budget/helpers/transactions/groupAccountTransactions.ts';
-import {
-  defaultHistoryFilters,
-  historyFilterCount,
-} from '@/modules/history/helpers/historyFilters.ts';
+import { historyFilterCount } from '@/modules/history/helpers/historyFilters.ts';
 import { historyListView } from '@/modules/history/helpers/historyList.ts';
 import { useHistoryTransactions } from '@/modules/history/hooks/useHistoryTransactions.ts';
+import { HistoryFilters } from '@/modules/history/types/historyFilters.ts';
 
-export const useHistoryList = () => {
+export const useHistoryList = (initialFilters: HistoryFilters) => {
   const { t } = useTranslation();
   const [search, setSearch] = useState('');
-  const [filters, setFilters] = useState(() =>
-    defaultHistoryFilters(todayIso()),
-  );
+  const [filters, setFilters] = useState(initialFilters);
   const [order, setOrder] = useState<AccountTransactionOrder>(
     ACCOUNT_TRANSACTION_ORDER.DESC,
   );
