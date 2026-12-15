@@ -63,6 +63,10 @@ const HistoryTransactionCard = ({
           </Text>
         )}
 
+        <Text c='dimmed' size='xs'>
+          {t(HISTORY_TRANSACTION_TYPE_KEY[transaction.type])}
+        </Text>
+
         {transaction.tags.length > 0 && (
           <div className={styles.tags}>
             {transaction.tags.map((tag, index) => (
@@ -77,10 +81,6 @@ const HistoryTransactionCard = ({
             ))}
           </div>
         )}
-
-        <Text c='dimmed' size='xs'>
-          {t(HISTORY_TRANSACTION_TYPE_KEY[transaction.type])}
-        </Text>
       </div>
 
       <div className={styles.amounts}>

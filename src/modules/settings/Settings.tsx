@@ -21,7 +21,7 @@ const Settings = () => {
 
   return (
     <div className={styles.page}>
-      <Button type='button' onClick={handleLogOut}>
+      <Button fullWidth type='button' onClick={handleLogOut}>
         {t('settings.logOut')}
       </Button>
     </div>
