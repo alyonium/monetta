@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   ACCESS_TOKEN_KEY,
   BACKEND_URL_KEY,
+  clearAuthCredentials,
   getAccessToken,
   getBackendUrl,
   hasAuthCredentials,
@@ -51,6 +52,17 @@ describe('authStorage', () => {
   it('rejects a missing backend URL', () => {
     setAccessToken('pat-123');
 
+    expect(hasAuthCredentials()).toBe(false);
+  });
+
+  it('clears the token and backend URL', () => {
+    setAccessToken('pat-123');
+    setBackendUrl('https://x.com');
+
+    clearAuthCredentials();
+
+    expect(localStorage.getItem(ACCESS_TOKEN_KEY)).toBeNull();
+    expect(localStorage.getItem(BACKEND_URL_KEY)).toBeNull();
     expect(hasAuthCredentials()).toBe(false);
   });
 

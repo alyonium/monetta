@@ -26,6 +26,9 @@ export const en = {
     analytics: 'Analytics',
     settings: 'Settings',
   },
+  settings: {
+    logOut: 'Log out',
+  },
   budget: {
     income: 'Income',
     current: 'Current',

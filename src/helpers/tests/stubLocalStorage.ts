@@ -8,5 +8,8 @@ export const stubLocalStorage = (): void => {
     setItem: (key: string, value: string) => {
       store.set(key, value);
     },
+    removeItem: (key: string) => {
+      store.delete(key);
+    },
   });
 };

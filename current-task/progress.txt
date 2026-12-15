@@ -455,3 +455,27 @@
     - Gotchas encountered: a missing rate nulls the whole series, and the screen shows `—` without mounting `LineChart`. An empty month is 0, so a quiet month still draws. The X label is the `dataKey`, so a repeated month name includes the year or two Jans collapse. Y ticks need width from the formatted amount: Mantine shifts them left by 10px and `formatWalletAmount` includes the symbol. `interval: 0` plus a 24px right margin keeps the last month on screen.
     - Useful context: deposit is income by source, withdrawal is expense by destination, amount is `amount` plus `currencyCode`. Transfer, reconciliation, and opening balance are skipped. Series are `incomes` (`green.6`) then `expenses` (`red.6`). No `withLegend` and no `DiagramMonthPager`. The heading legend is CSS `green.6` / `red.6`. Expenses | Incomes changes only the list. US-039 is logout.
 ---
+
+## 2026-12-15 14:35 - US-039
+- Settings Log out clears `monetta.token` and `monetta.backendUrl`, pauses query persist, clears the Query cache, deletes `monetta.queryCache`, then replaces the route with login. tsc, vitest (345), eslint green.
+- **Learnings for future iterations:**
+    - Patterns discovered: `clearAuthCredentials` lives in `authStorage`. `logout(queryClient)` is in `src/modules/settings/helpers/logout.ts`. `pauseQueryPersist` / `resumeQueryPersist` are module flags in `createQueryPersister`. The provider calls `resumeQueryPersist` in its `useState` initializer. Settings navigates in `finally`.
+    - Gotchas encountered: `queryClient.clear()` emits `removed`, and persist has no throttle, so a `set` can land after `del`. Pause first. An in-flight `set` must `del` after it finishes. `removeClient` does not clear the pause. The localStorage test stub needs `removeItem`. Vitest stays `environment: 'node'` — no Settings component test.
+    - Useful context: `RequireAuth` sends `/#/monetta/budget` back to login once both keys are gone. The next authenticated mount resumes persist and writes `monetta.queryCache` again. US-040 and US-041 do not touch Settings.
+---
+
+## 2026-12-15 15:40 - US-039 review
+- Dropped the module pause flag. Each persister closes itself in `removeClient`. Logout uses that instance from `useQueryPersister`, then cancels and clears queries. A later mount gets a new open persister.
+- **Learnings for future iterations:**
+    - Patterns discovered: `closed` lives in the `createQueryPersister` closure. The provider stores one persister in `useState` and passes it through `QueryPersisterContext`.
+    - Gotchas encountered: `resumeQueryPersist` during render could let an in-flight `set` skip `del` and restore the previous wallet. Do not create a second persister inside `logout`.
+    - Useful context: an in-flight `set` still `del`s after it finishes when that same persister is closed. Settings still navigates in `finally`.
+---
+
+## 2026-12-15 15:50 - US-039 review
+- `closed` moved to a synchronous `close()` on the persister object. `removeClient` only deletes `monetta.queryCache`, so a stale restore can keep writing on the same instance. Logout calls `close()` before any await, then `removeClient`.
+- **Learnings for future iterations:**
+    - Patterns discovered: `QueryPersister` is `Persister & { close }`. The context and `PersistQueryClientProvider` share that object.
+    - Gotchas encountered: `persistQueryClientRestore` calls `removeClient` when the snapshot is stale, missing, busted, or the restore throws. That must not stop later `persistClient` calls.
+    - Useful context: an in-flight `set` still deletes the key when `close()` happens during the write.
+---

@@ -17,5 +17,10 @@ export const setBackendUrl = (url: string): void => {
   localStorage.setItem(BACKEND_URL_KEY, normalizeBackendUrl(url));
 };
 
+export const clearAuthCredentials = (): void => {
+  localStorage.removeItem(ACCESS_TOKEN_KEY);
+  localStorage.removeItem(BACKEND_URL_KEY);
+};
+
 export const hasAuthCredentials = (): boolean =>
   Boolean(getAccessToken() && getBackendUrl());
