@@ -6,10 +6,16 @@ import '@mantine/core/styles.css';
 import '@mantine/dates/styles.css';
 
 import { MantineProvider } from '@mantine/core';
+import { DatesProvider } from '@mantine/dates';
+import { useTranslation } from 'react-i18next';
 import { HashRouter } from 'react-router';
+import { isAppLanguage } from '@/i18n/language.ts';
 import AppRouter from '@/router/AppRouter.tsx';
 
 function App() {
+  const { i18n } = useTranslation();
+  const locale = isAppLanguage(i18n.language) ? i18n.language : 'en';
+
   return (
     <MantineProvider
       defaultColorScheme='dark'
@@ -18,9 +24,11 @@ function App() {
         fontFamily: 'Roboto',
       }}
     >
-      <HashRouter>
-        <AppRouter />
-      </HashRouter>
+      <DatesProvider settings={{ locale }}>
+        <HashRouter>
+          <AppRouter />
+        </HashRouter>
+      </DatesProvider>
     </MantineProvider>
   );
 }

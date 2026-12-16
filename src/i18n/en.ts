@@ -27,6 +27,11 @@ export const en = {
     settings: 'Settings',
   },
   settings: {
+    language: 'Language',
+    languages: {
+      en: 'English',
+      ru: 'Russian',
+    },
     logOut: 'Log out',
   },
   budget: {
