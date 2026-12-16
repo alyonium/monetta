@@ -13,7 +13,7 @@ export default defineConfig(({ mode }) => {
       VitePWA({
         registerType: 'autoUpdate',
         injectRegister: 'auto',
-        includeAssets: ['favicon.svg'],
+        includeAssets: ['favicon.png', 'apple-touch-icon.png'],
         devOptions: {
           enabled: true,
           type: 'module',
@@ -28,6 +28,18 @@ export default defineConfig(({ mode }) => {
           id: '/',
           scope: '/',
           start_url: '/',
+          icons: [
+            {
+              src: 'favicon.png',
+              sizes: '512x512',
+              type: 'image/png',
+            },
+            {
+              src: 'apple-touch-icon.png',
+              sizes: '180x180',
+              type: 'image/png',
+            },
+          ],
         },
       }),
     ],
