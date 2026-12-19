@@ -20,6 +20,10 @@ body,
   background-color: var(--mantine-color-body);
 }
 
+body:has([data-login-screen]) #status-bar-fill {
+  display: none;
+}
+
 input:not([type='checkbox'], [type='radio'], [type='range'], [type='file']),
 textarea,
 select {

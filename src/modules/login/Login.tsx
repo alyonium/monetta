@@ -24,7 +24,7 @@ const Login = () => {
   const { form, isSubmitting, unexpectedError, handleSubmit } = useLoginForm();
 
   return (
-    <main className={styles.page}>
+    <main className={styles.page} data-login-screen=''>
       <div className={styles.spotWrap} aria-hidden>
         <img src={spotUrl} alt='' className={styles.spot} draggable={false} />
       </div>
