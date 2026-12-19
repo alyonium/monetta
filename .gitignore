@@ -16,6 +16,7 @@ browser-data
 .env
 .env.*
 !.env.example
+.vercel
 
 # Editor directories and files
 .cursor/mcp.json
