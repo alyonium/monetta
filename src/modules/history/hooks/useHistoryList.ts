@@ -7,7 +7,10 @@ import {
   groupAccountTransactions,
 } from '@/modules/budget/helpers/transactions/groupAccountTransactions.ts';
 import { historyFilterCount } from '@/modules/history/helpers/historyFilters.ts';
-import { historyListView } from '@/modules/history/helpers/historyList.ts';
+import {
+  historyListView,
+  isHistoryListAtBottom,
+} from '@/modules/history/helpers/historyList.ts';
 import { useHistoryTransactions } from '@/modules/history/hooks/useHistoryTransactions.ts';
 import { HistoryFilters } from '@/modules/history/types/historyFilters.ts';
 
@@ -57,19 +60,34 @@ export const useHistoryList = (initialFilters: HistoryFilters) => {
     matchCount: groups.length,
     hasNextPage: hasNextPage,
     nextPageFailed: isFetchNextPageError,
+    order,
   });
 
   const loadNextPage = useCallback(() => {
-    if (!hasNextPage || isFetchingNextPage || isFetchNextPageError) {
+    const root = scrollRoot.current;
+    const loadAllRemaining = order === ACCOUNT_TRANSACTION_ORDER.ASC;
+
+    if (
+      !hasNextPage ||
+      isFetchingNextPage ||
+      isFetchNextPageError ||
+      (!loadAllRemaining && (!root || !isHistoryListAtBottom(root)))
+    ) {
       return;
     }
 
     void fetchNextPage({ cancelRefetch: false });
-  }, [fetchNextPage, hasNextPage, isFetchNextPageError, isFetchingNextPage]);
+  }, [
+    fetchNextPage,
+    hasNextPage,
+    isFetchNextPageError,
+    isFetchingNextPage,
+    order,
+  ]);
 
   useEffect(() => {
     loadNextPage();
-  }, [loadNextPage, pageCount]);
+  }, [loadNextPage, pageCount, search, groups.length, order]);
 
   return {
     filterCount: historyFilterCount(filters),
