@@ -96,12 +96,12 @@ describe('historyListView', () => {
 });
 
 describe('isHistoryListAtBottom', () => {
-  it('is true when the remaining distance is within one pixel', () => {
+  it('is true when the remaining distance is within the load threshold', () => {
     expect(isHistoryListAtBottom(listRoot(400, 200, 200))).toBe(true);
-    expect(isHistoryListAtBottom(listRoot(400, 199, 200))).toBe(true);
+    expect(isHistoryListAtBottom(listRoot(400, 80, 200))).toBe(true);
   });
 
-  it('is false when more than one pixel remains below the viewport', () => {
-    expect(isHistoryListAtBottom(listRoot(400, 198, 200))).toBe(false);
+  it('is false when more than the load threshold remains below the viewport', () => {
+    expect(isHistoryListAtBottom(listRoot(400, 79, 200))).toBe(false);
   });
 });

@@ -3,7 +3,7 @@ import {
   type AccountTransactionOrder,
 } from '@/modules/budget/helpers/transactions/groupAccountTransactions.ts';
 
-const HISTORY_LIST_BOTTOM_DISTANCE = 1;
+const HISTORY_LIST_BOTTOM_DISTANCE = 120;
 
 export const isHistoryListAtBottom = (root: HTMLElement): boolean =>
   root.scrollHeight - root.scrollTop - root.clientHeight <=
