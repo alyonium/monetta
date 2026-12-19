@@ -8,6 +8,19 @@
   padding: var(--mantine-spacing-sm) var(--mantine-spacing-md);
 }
 
+.viewSwitch {
+  flex-shrink: 0;
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow: auto;
+  gap: var(--mantine-spacing-sm);
+}
+
 .heading {
   display: flex;
   align-items: center;
@@ -69,10 +82,7 @@
 
 .visualization {
   display: flex;
-  flex: 0 1 auto;
   flex-direction: column;
-  min-height: 0;
-  overflow: hidden;
 }
 
 .rankStatus {
@@ -83,8 +93,5 @@
 
 .rank {
   display: flex;
-  flex: 1;
   flex-direction: column;
-  min-height: 0;
-  overflow: auto;
 }
